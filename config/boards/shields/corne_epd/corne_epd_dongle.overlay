@@ -1,0 +1,67 @@
+/*
+ * corne_epd_dongle: keyless BLE dongle that acts as the split central for the
+ * Corne-ish Zen. Both halves (corne_epd_left/right) connect to it as
+ * peripherals; the dongle connects to the host over USB (or BLE).
+ *
+ * Works on any nRF52840 board; built for nice_nano_v2 in build.yaml.
+ *
+ * SPDX-License-Identifier: MIT
+ */
+
+#include <dt-bindings/led/led.h>
+#include "corne_epd-layouts.dtsi"
+
+/ {
+    chosen {
+        zmk,kscan = &mock_kscan;
+        zmk,physical-layout = &foostan_corne_6col_layout;
+        zmk,underglow = &dummy_strip;
+    };
+
+    mock_kscan: mock_kscan_0 {
+        compatible = "zmk,kscan-mock";
+        columns = <0>;
+        rows = <0>;
+        events = <0>;
+    };
+};
+
+/*
+ * Dummy one-LED strip. corne_epd.conf turns underglow on for every part, and
+ * the dongle needs &rgb_ug itself: ZMK forwards a global behavior to the
+ * halves only if the central has it, or the RGB keys would do nothing.
+ * Data goes out on P0.06 (pro-micro D1/TX), which is unconnected on a bare
+ * nice!nano. Change the pin if your dongle uses P0.06 for something else.
+ */
+&pinctrl {
+    spi3_default: spi3_default {
+        group1 {
+            psels = <NRF_PSEL(SPIM_MOSI, 0, 6)>;
+        };
+    };
+
+    spi3_sleep: spi3_sleep {
+        group1 {
+            psels = <NRF_PSEL(SPIM_MOSI, 0, 6)>;
+            low-power-enable;
+        };
+    };
+};
+
+&spi3 {
+    compatible = "nordic,nrf-spim";
+    status = "okay";
+    pinctrl-0 = <&spi3_default>;
+    pinctrl-1 = <&spi3_sleep>;
+    pinctrl-names = "default", "sleep";
+
+    dummy_strip: ws2812@0 {
+        compatible = "worldsemi,ws2812-spi";
+        reg = <0>;
+        spi-max-frequency = <4000000>;
+        chain-length = <1>;
+        spi-one-frame = <0x70>;
+        spi-zero-frame = <0x40>;
+        color-mapping = <LED_COLOR_ID_GREEN LED_COLOR_ID_RED LED_COLOR_ID_BLUE>;
+    };
+};

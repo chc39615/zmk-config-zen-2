@@ -1,5 +1,41 @@
 # SPDX-License-Identifier: MIT
 
+# Dongle: keyless split central. In dongle mode the left half is built with
+# -DCONFIG_ZMK_SPLIT_ROLE_CENTRAL=n so both halves are peripherals.
+# corne_epd.conf (and corne_epd.keymap) apply to the dongle as well; the RGB
+# settings there must match on all parts, since the dongle works out each
+# &rgb_ug step from its own state and sends the result to the halves.
+if SHIELD_CORNE_EPD_DONGLE
+
+config ZMK_KEYBOARD_NAME
+    default "Corne-ish Zen"
+
+config ZMK_SPLIT
+    default y
+
+config ZMK_SPLIT_ROLE_CENTRAL
+    default y
+
+# Left + right halves
+config ZMK_SPLIT_BLE_CENTRAL_PERIPHERALS
+    default 2
+
+# 2 peripherals + 5 host profiles
+config BT_MAX_CONN
+    default 7
+
+config BT_MAX_PAIRED
+    default 7
+
+# Read the halves' battery levels and report them to the host
+config ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING
+    default y
+
+config ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_PROXY
+    default y
+
+endif # SHIELD_CORNE_EPD_DONGLE
+
 if SHIELD_CORNE_EPD_LEFT
 
 config ZMK_KEYBOARD_NAME

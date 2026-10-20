@@ -12,3 +12,4 @@ features:
 siblings:
   - corne_epd_left
   - corne_epd_right
+  - corne_epd_dongle
