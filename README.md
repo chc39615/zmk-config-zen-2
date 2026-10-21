@@ -28,6 +28,24 @@ Push to GitHub; the Actions workflow builds `nice_nano_v2` + `corne_epd_left`,
 reset. On macOS, Finder may report error -36 after copying; the flash still works
 (or use `cp -X file.uf2 /Volumes/NICENANO/`).
 
+## Dongle mode (branch `dongle`)
+
+A keyless nice!nano dongle (`corne_epd_dongle`) can act as the split central,
+with both halves as peripherals. It shows status on an OLED through the
+[zmk-dongle-display](https://github.com/englmaxi/zmk-dongle-display) module
+(`v0.3` tag, pulled in by `config/west.yml`): output (USB/BT profile), layer,
+both halves' battery, modifiers, Caps Lock and the bongo cat.
+
+- OLED: 1.3" SH1106 128x64 on I2C, SDA = P1.06, SCL = P0.10 (same wiring as
+  the oddball dongle). Other panels: edit `corne_epd_dongle.overlay`.
+- Flash: `corne_epd_dongle` on the dongle, `corne_epd_left-peripheral` on the
+  left half, `corne_epd_right` on the right half, after `settings_reset` on all
+  three. To go back to standalone, flash `settings_reset` and the normal
+  left/right firmware.
+- Optional dongle settings (add to `config/corne_epd.conf`):
+  `CONFIG_ZMK_DONGLE_DISPLAY_MAC_MODIFIERS=y` (macOS symbols),
+  `CONFIG_ZMK_DONGLE_DISPLAY_DONGLE_BATTERY=y`, `CONFIG_ZMK_DONGLE_DISPLAY_WPM=y`.
+
 ## Replacement display
 
 Waveshare (微雪) 1.02" e-Paper, FPC marking WFT0102CZA2 (same glass as Good

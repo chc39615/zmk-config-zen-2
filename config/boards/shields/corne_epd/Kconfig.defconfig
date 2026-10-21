@@ -34,6 +34,10 @@ config ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING
 config ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_PROXY
     default y
 
+# OLED status display (dongle_display shield)
+config I2C
+    default y if ZMK_DISPLAY
+
 endif # SHIELD_CORNE_EPD_DONGLE
 
 if SHIELD_CORNE_EPD_LEFT

@@ -1,3 +1,7 @@
+# e-paper status screen and widgets: halves only. The dongle uses the
+# dongle_display shield (zmk-dongle-display module) instead.
+if(CONFIG_SHIELD_CORNE_EPD_LEFT OR CONFIG_SHIELD_CORNE_EPD_RIGHT)
+
 if(CONFIG_ZMK_DISPLAY)
   target_sources_ifdef(CONFIG_CUSTOM_WIDGET_BATTERY_STATUS app PRIVATE widgets/battery_status.c)
   target_sources_ifdef(CONFIG_CUSTOM_WIDGET_OUTPUT_STATUS app PRIVATE widgets/output_status.c)
@@ -58,3 +62,5 @@ zephyr_library_sources_ifdef(CONFIG_ZMK_DISPLAY custom_status_screen.c)
 zephyr_library_sources(${ZEPHYR_BASE}/misc/empty_file.c)
 zephyr_library_include_directories(${CMAKE_SOURCE_DIR}/include)
 zephyr_library_include_directories(${ZEPHYR_BASE}/drivers)
+
+endif()
