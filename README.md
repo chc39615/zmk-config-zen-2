@@ -31,20 +31,30 @@ reset. On macOS, Finder may report error -36 after copying; the flash still work
 ## Dongle mode (branch `dongle`)
 
 A keyless nice!nano dongle (`corne_epd_dongle`) can act as the split central,
-with both halves as peripherals. It shows status on an OLED through the
-[zmk-dongle-display](https://github.com/englmaxi/zmk-dongle-display) module
-(`v0.3` tag, pulled in by `config/west.yml`): output (USB/BT profile), layer,
-both halves' battery, modifiers, Caps Lock and the bongo cat.
+with both halves as peripherals. Its 1.3" SH1106 OLED shows our own status
+screen (`config/boards/shields/corne_epd/dongle/`):
 
-- OLED: 1.3" SH1106 128x64 on I2C, SDA = P1.06, SCL = P0.10 (same wiring as
-  the oddball dongle). Other panels: edit `corne_epd_dongle.overlay`.
+- top: USB / BT profile status, a `CAPS` tag while Caps Lock is on, modifiers
+- middle: the active layer's `display-name` in large type (never scrolls)
+- bottom: battery of the dongle (`D`, outline icon while on USB power) and of
+  the halves (`L` / `R` = the half that connected first / second after a
+  `settings_reset`, so power on the left half first)
+
+The output-status and modifier widgets are taken from
+[zmk-dongle-display](https://github.com/englmaxi/zmk-dongle-display) v0.3 (MIT).
+
+- OLED: SH1106 128x64 on I2C, address 0x3C, SDA = P0.17, SCL = P0.20
+  (as in the seller's zmk-sofle-dongle config). Other panels: edit
+  `corne_epd_dongle.overlay`.
+- Screen off: after 15 min idle on USB power, 30 s on battery; any key press
+  wakes it. Change with `CONFIG_CORNE_EPD_DONGLE_BLANK_USB_MS` /
+  `CONFIG_CORNE_EPD_DONGLE_BLANK_BATTERY_MS` in `config/corne_epd_dongle.conf`.
+- The dongle never deep-sleeps (`CONFIG_ZMK_SLEEP=n` in
+  `config/corne_epd_dongle.conf`): with no keys, nothing could wake it.
 - Flash: `corne_epd_dongle` on the dongle, `corne_epd_left-peripheral` on the
   left half, `corne_epd_right` on the right half, after `settings_reset` on all
   three. To go back to standalone, flash `settings_reset` and the normal
   left/right firmware.
-- Optional dongle settings (add to `config/corne_epd.conf`):
-  `CONFIG_ZMK_DONGLE_DISPLAY_MAC_MODIFIERS=y` (macOS symbols),
-  `CONFIG_ZMK_DONGLE_DISPLAY_DONGLE_BATTERY=y`, `CONFIG_ZMK_DONGLE_DISPLAY_WPM=y`.
 
 ## Replacement display
 

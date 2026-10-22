@@ -34,9 +34,57 @@ config ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING
 config ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_PROXY
     default y
 
-# OLED status display (dongle_display shield)
+# 1.3" SH1106 OLED with our own status screen (dongle/dongle_screen.c)
+config ZMK_DISPLAY
+    default y
+
 config I2C
     default y if ZMK_DISPLAY
+
+choice ZMK_DISPLAY_STATUS_SCREEN
+    default ZMK_DISPLAY_STATUS_SCREEN_CUSTOM
+endchoice
+
+choice ZMK_DISPLAY_WORK_QUEUE
+    default ZMK_DISPLAY_WORK_QUEUE_DEDICATED
+endchoice
+
+config ZMK_DISPLAY_STATUS_SCREEN_CUSTOM
+    select LV_USE_LABEL
+    select LV_USE_IMG
+    select LV_USE_CANVAS
+    select LV_USE_LINE
+    select LV_FONT_UNSCII_8
+    select LV_FONT_MONTSERRAT_26
+    imply ZMK_HID_INDICATORS
+
+# Blanking is done by dongle_screen.c (USB / battery timeouts below)
+config ZMK_DISPLAY_BLANK_ON_IDLE
+    default n
+
+config CORNE_EPD_DONGLE_BLANK_USB_MS
+    int "Dongle screen-off delay on USB power (ms)"
+    default 900000
+
+config CORNE_EPD_DONGLE_BLANK_BATTERY_MS
+    int "Dongle screen-off delay on battery (ms)"
+    default ZMK_IDLE_TIMEOUT
+
+config LV_Z_MEM_POOL_SIZE
+    default 16384
+
+config LV_Z_VDB_SIZE
+    default 100
+
+config LV_DPI_DEF
+    default 148
+
+config LV_Z_BITS_PER_PIXEL
+    default 1
+
+choice LV_COLOR_DEPTH
+    default LV_COLOR_DEPTH_1
+endchoice
 
 endif # SHIELD_CORNE_EPD_DONGLE
 
