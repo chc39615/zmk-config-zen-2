@@ -46,9 +46,13 @@ The output-status and modifier widgets are taken from
 - OLED: SH1106 128x64 on I2C, address 0x3C, SDA = P0.17, SCL = P0.20
   (as in the seller's zmk-sofle-dongle config). Other panels: edit
   `corne_epd_dongle.overlay`.
-- Screen off: after 15 min idle on USB power, 30 s on battery; any key press
+- Screen off: after 5 min idle on USB power, 30 s on battery; any key press
   wakes it. Change with `CONFIG_CORNE_EPD_DONGLE_BLANK_USB_MS` /
   `CONFIG_CORNE_EPD_DONGLE_BLANK_BATTERY_MS` in `config/corne_epd_dongle.conf`.
+- OLED wear: brightness lowered to `CONFIG_SSD1306_DEFAULT_CONTRAST=48`
+  (driver default 128), and the layout is drawn 1 px inside the screen and
+  moved through a 3x3 grid of +-1 px offsets every 3 min
+  (`CONFIG_CORNE_EPD_DONGLE_SHIFT_INTERVAL_MS`).
 - The dongle never deep-sleeps (`CONFIG_ZMK_SLEEP=n` in
   `config/corne_epd_dongle.conf`): with no keys, nothing could wake it.
 - Flash: `corne_epd_dongle` on the dongle, `corne_epd_left-peripheral` on the

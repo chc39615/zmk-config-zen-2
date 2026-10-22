@@ -64,11 +64,16 @@ config ZMK_DISPLAY_BLANK_ON_IDLE
 
 config CORNE_EPD_DONGLE_BLANK_USB_MS
     int "Dongle screen-off delay on USB power (ms)"
-    default 900000
+    default 300000
 
 config CORNE_EPD_DONGLE_BLANK_BATTERY_MS
     int "Dongle screen-off delay on battery (ms)"
     default ZMK_IDLE_TIMEOUT
+
+# Pixel shift: the layout moves 1 px (3x3 grid) every interval
+config CORNE_EPD_DONGLE_SHIFT_INTERVAL_MS
+    int "Dongle OLED pixel-shift interval (ms)"
+    default 180000
 
 config LV_Z_MEM_POOL_SIZE
     default 16384
