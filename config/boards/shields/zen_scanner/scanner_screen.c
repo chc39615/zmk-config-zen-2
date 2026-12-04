@@ -13,7 +13,7 @@
  * battery, outline icon while USB powered) comes from the status
  * advertisements of the keyboard's central (left) half, received by
  * t-ogura/prospector-zmk-module. Only the keyboard named
- * CONFIG_CORNE_EPD_SCANNER_KEYBOARD_NAME is shown.
+ * CONFIG_ZEN_SCANNER_KEYBOARD_NAME is shown.
  * Caps Lock is not in the advertisement, so it is not shown.
  *
  * Output status and modifier widgets are adapted from
@@ -21,13 +21,13 @@
  *
  * To spread OLED wear the whole layout is drawn 1 px inside the screen and
  * moved through a 3x3 grid of +-1 px offsets, one step every
- * CONFIG_CORNE_EPD_SCANNER_SHIFT_INTERVAL_MS. Brightness is set by
- * CONFIG_SSD1306_DEFAULT_CONTRAST in corne_epd_scanner.conf.
+ * CONFIG_ZEN_SCANNER_SHIFT_INTERVAL_MS. Brightness is set by
+ * CONFIG_SSD1306_DEFAULT_CONTRAST in zen_scanner.conf.
  *
  * The display is blanked by this file: keyboard activity (typing, layer,
  * modifier or output changes) wakes it, and it blanks after
- * CONFIG_CORNE_EPD_SCANNER_BLANK_USB_MS on USB power or
- * CONFIG_CORNE_EPD_SCANNER_BLANK_BATTERY_MS on battery.
+ * CONFIG_ZEN_SCANNER_BLANK_USB_MS on USB power or
+ * CONFIG_ZEN_SCANNER_BLANK_BATTERY_MS on battery.
  *
  * SPDX-License-Identifier: MIT
  */
@@ -244,8 +244,8 @@ static void restart_blank_timer(void) {
     if (!zmk_display_is_initialized()) {
         return;
     }
-    k_timeout_t timeout = zmk_usb_is_powered() ? K_MSEC(CONFIG_CORNE_EPD_SCANNER_BLANK_USB_MS)
-                                               : K_MSEC(CONFIG_CORNE_EPD_SCANNER_BLANK_BATTERY_MS);
+    k_timeout_t timeout = zmk_usb_is_powered() ? K_MSEC(CONFIG_ZEN_SCANNER_BLANK_USB_MS)
+                                               : K_MSEC(CONFIG_ZEN_SCANNER_BLANK_BATTERY_MS);
     k_work_submit_to_queue(zmk_display_work_q(), &unblank_work);
     k_work_reschedule_for_queue(zmk_display_work_q(), &blank_work, timeout);
 }
@@ -257,7 +257,7 @@ static void restart_blank_timer(void) {
 static bool find_keyboard(struct zmk_keyboard_status *out) {
     for (int i = 0; i < ZMK_STATUS_SCANNER_MAX_KEYBOARDS; i++) {
         if (scanner_copy_keyboard_status(i, out) &&
-            strcmp(out->ble_name, CONFIG_CORNE_EPD_SCANNER_KEYBOARD_NAME) == 0) {
+            strcmp(out->ble_name, CONFIG_ZEN_SCANNER_KEYBOARD_NAME) == 0) {
             return true;
         }
     }
@@ -348,7 +348,7 @@ static void shift_work_cb(struct k_work *work) {
                        SHIFT + shift_steps[shift_index][1]);
     }
     k_work_reschedule_for_queue(zmk_display_work_q(), &shift_work,
-                                K_MSEC(CONFIG_CORNE_EPD_SCANNER_SHIFT_INTERVAL_MS));
+                                K_MSEC(CONFIG_ZEN_SCANNER_SHIFT_INTERVAL_MS));
 }
 
 /* ZMK starts the display from main(), after SYS_INIT; start the timers once it is up */
@@ -359,7 +359,7 @@ static void blank_kick_cb(struct k_work *work) {
     if (zmk_display_is_initialized()) {
         restart_blank_timer();
         k_work_reschedule_for_queue(zmk_display_work_q(), &shift_work,
-                                    K_MSEC(CONFIG_CORNE_EPD_SCANNER_SHIFT_INTERVAL_MS));
+                                    K_MSEC(CONFIG_ZEN_SCANNER_SHIFT_INTERVAL_MS));
     } else {
         k_work_reschedule(&blank_kick, K_MSEC(500));
     }

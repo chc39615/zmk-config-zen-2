@@ -31,7 +31,7 @@ reset. On macOS, Finder may report error -36 after copying; the flash still work
 ## Status scanner (branch `scanner`)
 
 The former dongle (nice!nano + 1.3" SH1106 OLED, SDA = P0.17, SCL = P0.20) as
-a separate status display (`config/boards/shields/corne_epd_scanner/`). The
+a separate status display (`config/boards/shields/zen_scanner/`). The
 keyboard runs standalone (left half central) with or without it.
 
 - Keyboard side: the left half broadcasts status in BLE advertisements using
@@ -42,7 +42,7 @@ keyboard runs standalone (left half central) with or without it.
   inferred: USB when USB is ready, otherwise Bluetooth.
 - Screen off after 5 min without keyboard activity on USB power, 30 s on
   battery.
-- Flash: `corne_epd_scanner` on the OLED device, `corne_epd_left` and
+- Flash: `zen_scanner` on the OLED device, `corne_epd_left` and
   `corne_epd_right` on the halves. Coming from dongle mode, flash
   `settings_reset` on all three first.
 

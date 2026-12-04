@@ -1,5 +1,5 @@
 /*
- * corne_epd_scanner: the former Corne-ish Zen dongle (nice!nano + OLED) as a
+ * zen_scanner: the former Corne-ish Zen dongle (nice!nano + OLED) as a
  * stand-alone status display. It only listens to BLE advertisements; the
  * keyboard works the same with or without it.
  *

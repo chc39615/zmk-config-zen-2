@@ -9,7 +9,7 @@ manifest:
       remote: zmkfirmware
       revision: v0.3
       import: app/west.yml
-    # BLE status advertisement (keyboard) and scanner core (corne_epd_scanner)
+    # BLE status advertisement (keyboard) and scanner core (zen_scanner)
     - name: prospector-zmk-module
       remote: t-ogura
       revision: v2.2.3

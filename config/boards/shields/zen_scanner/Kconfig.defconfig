@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 
-if SHIELD_CORNE_EPD_SCANNER
+if SHIELD_ZEN_SCANNER
 
 # BLE name of the scanner itself (max 16 characters)
 config ZMK_KEYBOARD_NAME
@@ -8,7 +8,7 @@ config ZMK_KEYBOARD_NAME
 
 # Only the advertisements of this keyboard are shown. Must equal
 # CONFIG_ZMK_STATUS_ADV_KEYBOARD_NAME in config/corne_epd_left.conf.
-config CORNE_EPD_SCANNER_KEYBOARD_NAME
+config ZEN_SCANNER_KEYBOARD_NAME
     string "Name of the keyboard to display"
     default "Corne-ish Zen"
 
@@ -39,16 +39,16 @@ config ZMK_DISPLAY_STATUS_SCREEN_CUSTOM
 config ZMK_DISPLAY_BLANK_ON_IDLE
     default n
 
-config CORNE_EPD_SCANNER_BLANK_USB_MS
+config ZEN_SCANNER_BLANK_USB_MS
     int "Scanner screen-off delay on USB power (ms)"
     default 300000
 
-config CORNE_EPD_SCANNER_BLANK_BATTERY_MS
+config ZEN_SCANNER_BLANK_BATTERY_MS
     int "Scanner screen-off delay on battery (ms)"
     default ZMK_IDLE_TIMEOUT
 
 # Pixel shift: the layout moves 1 px (3x3 grid) every interval
-config CORNE_EPD_SCANNER_SHIFT_INTERVAL_MS
+config ZEN_SCANNER_SHIFT_INTERVAL_MS
     int "Scanner OLED pixel-shift interval (ms)"
     default 180000
 
@@ -68,4 +68,4 @@ choice LV_COLOR_DEPTH
     default LV_COLOR_DEPTH_1
 endchoice
 
-endif # SHIELD_CORNE_EPD_SCANNER
+endif # SHIELD_ZEN_SCANNER

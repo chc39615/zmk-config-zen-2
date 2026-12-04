@@ -7,6 +7,6 @@ include:
     shield: corne_epd_right
   # Optional status display; the keyboard does not depend on it
   - board: nice_nano_v2
-    shield: corne_epd_scanner
+    shield: zen_scanner
   - board: nice_nano_v2
     shield: settings_reset

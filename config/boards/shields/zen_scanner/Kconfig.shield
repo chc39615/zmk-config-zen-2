@@ -1,5 +1,5 @@
 # Standalone status scanner: nRF52840 board + 1.3" SH1106 OLED, no keys.
 # SPDX-License-Identifier: MIT
 
-config SHIELD_CORNE_EPD_SCANNER
-    def_bool $(shields_list_contains,corne_epd_scanner)
+config SHIELD_ZEN_SCANNER
+    def_bool $(shields_list_contains,zen_scanner)
