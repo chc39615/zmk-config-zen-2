@@ -28,6 +28,24 @@ Push to GitHub; the Actions workflow builds `nice_nano_v2` + `corne_epd_left`,
 reset. On macOS, Finder may report error -36 after copying; the flash still works
 (or use `cp -X file.uf2 /Volumes/NICENANO/`).
 
+## Status scanner (branch `scanner`)
+
+The former dongle (nice!nano + 1.3" SH1106 OLED, SDA = P0.17, SCL = P0.20) as
+a separate status display (`config/boards/shields/corne_epd_scanner/`). The
+keyboard runs standalone (left half central) with or without it.
+
+- Keyboard side: the left half broadcasts status in BLE advertisements using
+  [prospector-zmk-module](https://github.com/t-ogura/prospector-zmk-module)
+  v2.2.3 (settings in `config/corne_epd.conf`).
+- Screen: output status, modifiers, layer name, batteries `S` (scanner), `L`,
+  `R`. No Caps Lock tag (not in the advertisement). The selected output is
+  inferred: USB when USB is ready, otherwise Bluetooth.
+- Screen off after 5 min without keyboard activity on USB power, 30 s on
+  battery.
+- Flash: `corne_epd_scanner` on the OLED device, `corne_epd_left` and
+  `corne_epd_right` on the halves. Coming from dongle mode, flash
+  `settings_reset` on all three first.
+
 ## Replacement display
 
 Waveshare (微雪) 1.02" e-Paper, FPC marking WFT0102CZA2 (same glass as Good

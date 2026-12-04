@@ -1,0 +1,13 @@
+/* No keys; ZMK still needs a keymap. SPDX-License-Identifier: MIT */
+
+#include <behaviors.dtsi>
+
+/ {
+    keymap {
+        compatible = "zmk,keymap";
+
+        default_layer {
+            bindings = <&none>;
+        };
+    };
+};

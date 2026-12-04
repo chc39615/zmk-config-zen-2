@@ -1,0 +1,71 @@
+# SPDX-License-Identifier: MIT
+
+if SHIELD_CORNE_EPD_SCANNER
+
+# BLE name of the scanner itself (max 16 characters)
+config ZMK_KEYBOARD_NAME
+    default "Zen Scanner"
+
+# Only the advertisements of this keyboard are shown. Must equal
+# CONFIG_ZMK_STATUS_ADV_KEYBOARD_NAME in config/corne_epd.conf.
+config CORNE_EPD_SCANNER_KEYBOARD_NAME
+    string "Name of the keyboard to display"
+    default "Corne-ish Zen"
+
+# 1.3" SH1106 OLED with our own status screen (scanner_screen.c)
+config ZMK_DISPLAY
+    default y
+
+config I2C
+    default y if ZMK_DISPLAY
+
+choice ZMK_DISPLAY_STATUS_SCREEN
+    default ZMK_DISPLAY_STATUS_SCREEN_CUSTOM
+endchoice
+
+choice ZMK_DISPLAY_WORK_QUEUE
+    default ZMK_DISPLAY_WORK_QUEUE_DEDICATED
+endchoice
+
+config ZMK_DISPLAY_STATUS_SCREEN_CUSTOM
+    select LV_USE_LABEL
+    select LV_USE_IMG
+    select LV_USE_CANVAS
+    select LV_USE_LINE
+    select LV_FONT_UNSCII_8
+    select LV_FONT_MONTSERRAT_26
+
+# Blanking is done by scanner_screen.c (USB / battery timeouts below)
+config ZMK_DISPLAY_BLANK_ON_IDLE
+    default n
+
+config CORNE_EPD_SCANNER_BLANK_USB_MS
+    int "Scanner screen-off delay on USB power (ms)"
+    default 300000
+
+config CORNE_EPD_SCANNER_BLANK_BATTERY_MS
+    int "Scanner screen-off delay on battery (ms)"
+    default ZMK_IDLE_TIMEOUT
+
+# Pixel shift: the layout moves 1 px (3x3 grid) every interval
+config CORNE_EPD_SCANNER_SHIFT_INTERVAL_MS
+    int "Scanner OLED pixel-shift interval (ms)"
+    default 180000
+
+config LV_Z_MEM_POOL_SIZE
+    default 16384
+
+config LV_Z_VDB_SIZE
+    default 100
+
+config LV_DPI_DEF
+    default 148
+
+config LV_Z_BITS_PER_PIXEL
+    default 1
+
+choice LV_COLOR_DEPTH
+    default LV_COLOR_DEPTH_1
+endchoice
+
+endif # SHIELD_CORNE_EPD_SCANNER
