@@ -7,7 +7,7 @@ config ZMK_KEYBOARD_NAME
     default "Zen Scanner"
 
 # Only the advertisements of this keyboard are shown. Must equal
-# CONFIG_ZMK_STATUS_ADV_KEYBOARD_NAME in config/corne_epd.conf.
+# CONFIG_ZMK_STATUS_ADV_KEYBOARD_NAME in config/corne_epd_left.conf.
 config CORNE_EPD_SCANNER_KEYBOARD_NAME
     string "Name of the keyboard to display"
     default "Corne-ish Zen"

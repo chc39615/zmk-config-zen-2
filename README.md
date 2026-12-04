@@ -36,7 +36,7 @@ keyboard runs standalone (left half central) with or without it.
 
 - Keyboard side: the left half broadcasts status in BLE advertisements using
   [prospector-zmk-module](https://github.com/t-ogura/prospector-zmk-module)
-  v2.2.3 (settings in `config/corne_epd.conf`).
+  v2.2.3 (settings in `config/corne_epd_left.conf`).
 - Screen: output status, modifiers, layer name, batteries `S` (scanner), `L`,
   `R`. No Caps Lock tag (not in the advertisement). The selected output is
   inferred: USB when USB is ready, otherwise Bluetooth.
