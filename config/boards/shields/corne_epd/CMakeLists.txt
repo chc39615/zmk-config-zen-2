@@ -1,3 +1,7 @@
+# e-paper status screen and widgets: halves only. The dongle has its own
+# OLED status screen in dongle/ (added at the end of this file).
+if(CONFIG_SHIELD_CORNE_EPD_LEFT OR CONFIG_SHIELD_CORNE_EPD_RIGHT)
+
 if(CONFIG_ZMK_DISPLAY)
   target_sources_ifdef(CONFIG_CUSTOM_WIDGET_BATTERY_STATUS app PRIVATE widgets/battery_status.c)
   target_sources_ifdef(CONFIG_CUSTOM_WIDGET_OUTPUT_STATUS app PRIVATE widgets/output_status.c)
@@ -58,3 +62,15 @@ zephyr_library_sources_ifdef(CONFIG_ZMK_DISPLAY custom_status_screen.c)
 zephyr_library_sources(${ZEPHYR_BASE}/misc/empty_file.c)
 zephyr_library_include_directories(${CMAKE_SOURCE_DIR}/include)
 zephyr_library_include_directories(${ZEPHYR_BASE}/drivers)
+
+endif()
+
+# Dongle: OLED status screen ("Design A") and USB/battery screen-off timing
+if(CONFIG_SHIELD_CORNE_EPD_DONGLE AND CONFIG_ZMK_DISPLAY)
+  target_sources(app PRIVATE
+    dongle/dongle_screen.c
+    dongle/output_status.c
+    dongle/output_status_sym.c
+    dongle/modifiers.c
+    dongle/modifiers_sym.c)
+endif()

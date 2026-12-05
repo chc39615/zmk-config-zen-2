@@ -7,3 +7,6 @@ config SHIELD_CORNE_EPD_LEFT
 
 config SHIELD_CORNE_EPD_RIGHT
     def_bool $(shields_list_contains,corne_epd_right)
+
+config SHIELD_CORNE_EPD_DONGLE
+    def_bool $(shields_list_contains,corne_epd_dongle)

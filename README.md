@@ -17,18 +17,36 @@ on the keyboard (keys, split, Bluetooth, RGB, battery %).
 | `config/boards/shields/corne_epd/` | Shield: key matrix, e-paper, RGB strip, status screen and icons |
 | `config/corne_epd.keymap` | Keymap (Colemak + home-row mods; RGB controls on the FUNC layer) |
 | `config/corne_epd.conf` | Settings (sleep, display, underglow, BLE power, DC/DC switch) |
+| `config/corne_epd_left.conf` | Left half: status advertisement, right-half battery |
+| `config/corne_epd_dongle.conf` | Dongle-only settings |
+| `config/boards/shields/zen_scanner/` | Status scanner shield and screen |
 | `config/west.yml` | Pins ZMK to **v0.3** |
 | `build.yaml` | GitHub Actions build matrix |
 | `docs/DISPLAY_RESEARCH.md` | Display replacement research notes |
 
 ## Build
 
-Push to GitHub; the Actions workflow builds `nice_nano_v2` + `corne_epd_left`,
-`corne_epd_right` and `settings_reset`. Flash the `.uf2` files by double-tapping
+Push to GitHub; the Actions workflow builds everything in `build.yaml` (see
+Modes). Flash the `.uf2` files by double-tapping
 reset. On macOS, Finder may report error -36 after copying; the flash still works
 (or use `cp -X file.uf2 /Volumes/NICENANO/`).
 
-## Status scanner (branch `scanner`)
+## Modes
+
+All firmware is built on every push; flash the files for the mode you want.
+
+| Mode | Left half | Right half | OLED device |
+| --- | --- | --- | --- |
+| noadv | `corne_epd_left-noadv` | `corne_epd_right` | none |
+| adv + scanner | `corne_epd_left-adv` | `corne_epd_right` | `zen_scanner` |
+| noadv + dongle | `corne_epd_left-peripheral` | `corne_epd_right` | `corne_epd_dongle` |
+
+Switching between noadv and adv + scanner: reflash the left half only. To or
+from dongle mode: flash `settings_reset` on all devices, then the target
+firmware, and pair the computer again. The one OLED device is either the
+dongle or the scanner.
+
+## Status scanner (`zen_scanner`)
 
 The former dongle (nice!nano + 1.3" SH1106 OLED, SDA = P0.17, SCL = P0.20) as
 a separate status display (`config/boards/shields/zen_scanner/`). The
@@ -42,9 +60,39 @@ keyboard runs standalone (left half central) with or without it.
   inferred: USB when USB is ready, otherwise Bluetooth.
 - Screen off after 5 min without keyboard activity on USB power, 30 s on
   battery.
-- Flash: `zen_scanner` on the OLED device, `corne_epd_left` and
-  `corne_epd_right` on the halves. Coming from dongle mode, flash
-  `settings_reset` on all three first.
+- Layer names are repeated in `scanner_screen.c`; change them together with
+  the keymap.
+- The advertisement is not encrypted: anyone nearby can read the keyboard
+  name, a fixed hardware ID, layer, modifiers, typing speed, battery levels
+  and Bluetooth state (not the keys). Use `corne_epd_left-noadv` to stop it.
+
+## Dongle mode (`corne_epd_dongle`)
+
+A keyless nice!nano dongle (`corne_epd_dongle`) can act as the split central,
+with both halves as peripherals. Its 1.3" SH1106 OLED shows our own status
+screen (`config/boards/shields/corne_epd/dongle/`):
+
+- top: USB / BT profile status, a `CAPS` tag while Caps Lock is on, modifiers
+- middle: the active layer's `display-name` in large type (never scrolls)
+- bottom: battery of the dongle (`D`, outline icon while on USB power) and of
+  the halves (`L` / `R` = the half that connected first / second after a
+  `settings_reset`, so power on the left half first)
+
+The output-status and modifier widgets are taken from
+[zmk-dongle-display](https://github.com/englmaxi/zmk-dongle-display) v0.3 (MIT).
+
+- OLED: SH1106 128x64 on I2C, address 0x3C, SDA = P0.17, SCL = P0.20
+  (as in the seller's zmk-sofle-dongle config). Other panels: edit
+  `corne_epd_dongle.overlay`.
+- Screen off: after 5 min idle on USB power, 30 s on battery; any key press
+  wakes it. Change with `CONFIG_CORNE_EPD_DONGLE_BLANK_USB_MS` /
+  `CONFIG_CORNE_EPD_DONGLE_BLANK_BATTERY_MS` in `config/corne_epd_dongle.conf`.
+- OLED wear: brightness lowered to `CONFIG_SSD1306_DEFAULT_CONTRAST=48`
+  (driver default 128), and the layout is drawn 1 px inside the screen and
+  moved through a 3x3 grid of +-1 px offsets every 3 min
+  (`CONFIG_CORNE_EPD_DONGLE_SHIFT_INTERVAL_MS`).
+- The dongle never deep-sleeps (`CONFIG_ZMK_SLEEP=n` in
+  `config/corne_epd_dongle.conf`): with no keys, nothing could wake it.
 
 ## Replacement display
 

@@ -1,12 +1,41 @@
-# Builds the corne_epd shield on a nice!nano-compatible controller, ZMK v0.3.
+# Builds the corne_epd keyboard on a nice!nano-compatible controller, ZMK v0.3.
+#
+# Three ways to run it (all built on every push; flash the matching files):
+#   noadv:          corne_epd_left-noadv      + corne_epd_right
+#   adv + scanner:  corne_epd_left-adv        + corne_epd_right + zen_scanner
+#   noadv + dongle: corne_epd_left-peripheral + corne_epd_right + corne_epd_dongle
+# noadv <-> adv + scanner: reflash the left half only.
+# To or from dongle mode: flash settings_reset on every device first.
 ---
 include:
-  - board: nice_nano_v2
-    shield: corne_epd_left
+  # Right half: the same firmware in all three modes
   - board: nice_nano_v2
     shield: corne_epd_right
-  # Optional status display; the keyboard does not depend on it
+    artifact-name: corne_epd_right
+
+  # noadv: left half is central, no status advertisement
+  - board: nice_nano_v2
+    shield: corne_epd_left
+    cmake-args: -DCONFIG_ZMK_STATUS_ADVERTISEMENT=n
+    artifact-name: corne_epd_left-noadv
+
+  # adv + scanner
+  - board: nice_nano_v2
+    shield: corne_epd_left
+    artifact-name: corne_epd_left-adv
   - board: nice_nano_v2
     shield: zen_scanner
+    artifact-name: zen_scanner
+
+  # noadv + dongle: left half is a peripheral of the dongle
+  - board: nice_nano_v2
+    shield: corne_epd_left
+    cmake-args: -DCONFIG_ZMK_SPLIT_ROLE_CENTRAL=n -DCONFIG_ZMK_STATUS_ADVERTISEMENT=n -DCONFIG_ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING=n
+    artifact-name: corne_epd_left-peripheral
+  - board: nice_nano_v2
+    shield: corne_epd_dongle
+    artifact-name: corne_epd_dongle
+
   - board: nice_nano_v2
     shield: settings_reset
+    artifact-name: settings_reset
