@@ -2,7 +2,7 @@
  * Corne-ish Zen scanner status screen ("Design A"), 128x64 SH1106 OLED.
  *
  *   +----------------------------------------------+
- *   | USB/BT status                 Win Alt Ctl Sft |  y 0..17
+ *   | USB/BT status    ZEN          Win Alt Ctl Sft |  y 0..17
  *   |                                              |
  *   |                  NUMBER                      |  big layer name, no scroll
  *   |                                              |
@@ -12,8 +12,9 @@
  * The scanner is not connected to the keyboard: everything except S (its own
  * battery, outline icon while USB powered) comes from the status
  * advertisements of the keyboard's central (left) half, received by
- * t-ogura/prospector-zmk-module. Only the keyboard named
- * CONFIG_ZEN_SCANNER_KEYBOARD_NAME is shown.
+ * t-ogura/prospector-zmk-module. Two keyboards are recognised by name
+ * (CONFIG_ZEN_SCANNER_KEYBOARD_NAME and _KEYBOARD2_NAME); the one that was
+ * used last is shown, marked ZEN or CNX at the top.
  * Caps Lock is not in the advertisement, so it is not shown.
  *
  * Output status and modifier widgets are adapted from
@@ -70,7 +71,8 @@ static lv_style_t tight_style;
 static lv_obj_t *layer_label;
 
 /* The advertisement carries only the first 4 characters of a layer's
- * display-name; expand them back (keep in step with corne_epd.keymap).
+ * display-name; expand them back (keep in step with corne_epd.keymap and the
+ * Cornix keymap, which use the same names).
  * An unknown or mismatching name is shown as received. */
 static const char *const layer_names[] = {"COLMAK", "GAME", "NUMBER", "SYMBOL", "FUNC"};
 
@@ -165,6 +167,7 @@ static void battery_slot_create(lv_obj_t *parent, int i, const char *tag) {
 static struct zmk_widget_output_status output_status_widget;
 static struct zmk_widget_modifiers modifiers_widget;
 static lv_obj_t *content;
+static lv_obj_t *keyboard_label;
 
 static void poll_keyboard(lv_timer_t *timer);
 
@@ -194,6 +197,12 @@ lv_obj_t *zmk_display_status_screen() {
     /* top right: modifiers */
     zmk_widget_modifiers_init(&modifiers_widget, content);
     lv_obj_align(zmk_widget_modifiers_obj(&modifiers_widget), LV_ALIGN_TOP_RIGHT, 0, 0);
+
+    /* top middle: which keyboard is shown */
+    keyboard_label = lv_label_create(content);
+    lv_obj_set_style_text_letter_space(keyboard_label, 0, LV_PART_MAIN);
+    lv_obj_set_pos(keyboard_label, 37, 5);
+    lv_label_set_text(keyboard_label, "");
 
     /* middle: big layer name */
     layer_label = lv_label_create(content);
@@ -254,19 +263,60 @@ static void restart_blank_timer(void) {
 /* Keyboard status: polled from the scanner core on the display thread */
 /* ------------------------------------------------------------------ */
 
-static bool find_keyboard(struct zmk_keyboard_status *out) {
+struct watched {
+    const char *name; /* advertised keyboard name */
+    const char *tag;  /* shown at the top of the screen */
+    struct zmk_keyboard_status kb;
+    struct zmk_status_adv_data prev;
+    bool present;
+    uint32_t used_at; /* last time this keyboard was used */
+};
+
+static struct watched watched[] = {
+    {.name = CONFIG_ZEN_SCANNER_KEYBOARD_NAME, .tag = "ZEN"},
+    {.name = CONFIG_ZEN_SCANNER_KEYBOARD2_NAME, .tag = "CNX"},
+};
+
+static bool find_keyboard(const char *name, struct zmk_keyboard_status *out) {
     for (int i = 0; i < ZMK_STATUS_SCANNER_MAX_KEYBOARDS; i++) {
-        if (scanner_copy_keyboard_status(i, out) &&
-            strcmp(out->ble_name, CONFIG_ZEN_SCANNER_KEYBOARD_NAME) == 0) {
+        if (scanner_copy_keyboard_status(i, out) && strcmp(out->ble_name, name) == 0) {
             return true;
         }
     }
     return false;
 }
 
+static bool state_differs(const struct zmk_status_adv_data *a, const struct zmk_status_adv_data *b) {
+    return a->active_layer != b->active_layer || a->modifier_flags != b->modifier_flags ||
+           a->status_flags != b->status_flags || a->profile_slot != b->profile_slot;
+}
+
+/* Index of the keyboard to show (the one used last), or -1 if none is heard */
+static int pick_keyboard(void) {
+    int pick = -1;
+    for (int i = 0; i < ARRAY_SIZE(watched); i++) {
+        struct watched *w = &watched[i];
+        if (!find_keyboard(w->name, &w->kb)) {
+            w->present = false;
+            continue;
+        }
+        const struct zmk_status_adv_data *d = &w->kb.data;
+        /* a rising wpm means typing; a merely non-zero one lingers after it */
+        if (!w->present || state_differs(d, &w->prev) || d->wpm_value > w->prev.wpm_value) {
+            w->used_at = k_uptime_get_32();
+        }
+        w->present = true;
+        w->prev = *d;
+        if (pick < 0 || (int32_t)(w->used_at - watched[pick].used_at) > 0) {
+            pick = i;
+        }
+    }
+    return pick;
+}
+
 static void poll_keyboard(lv_timer_t *timer) {
     static struct zmk_status_adv_data last;
-    static bool present;
+    static int shown = -1;
     static int own_level = -1;
     static bool own_usb;
 
@@ -281,11 +331,12 @@ static void poll_keyboard(lv_timer_t *timer) {
         battery_set(0, level, usb);
     }
 
-    static struct zmk_keyboard_status kb;
-    if (!find_keyboard(&kb)) {
-        if (present) {
-            present = false;
+    int pick = pick_keyboard();
+    if (pick < 0) {
+        if (shown >= 0) {
+            shown = -1;
             lv_label_set_text(layer_label, "SCAN...");
+            lv_label_set_text(keyboard_label, "");
             lv_obj_add_flag(zmk_widget_output_status_obj(&output_status_widget),
                             LV_OBJ_FLAG_HIDDEN);
             zmk_widget_modifiers_set(0);
@@ -295,15 +346,18 @@ static void poll_keyboard(lv_timer_t *timer) {
         return;
     }
 
-    const struct zmk_status_adv_data *d = &kb.data;
+    const struct zmk_keyboard_status *kb = &watched[pick].kb;
+    const struct zmk_status_adv_data *d = &kb->data;
+    bool switched = pick != shown;
     /* wpm > 0 covers plain typing; the rest covers single non-typing changes */
-    bool changed = !present || d->active_layer != last.active_layer ||
-                   d->modifier_flags != last.modifier_flags ||
-                   d->status_flags != last.status_flags || d->profile_slot != last.profile_slot;
+    bool changed = switched || state_differs(d, &last);
     static uint32_t last_seen;
-    bool typing = kb.last_seen != last_seen && d->wpm_value > 0;
-    last_seen = kb.last_seen;
+    bool typing = kb->last_seen != last_seen && d->wpm_value > 0;
+    last_seen = kb->last_seen;
 
+    if (switched) {
+        lv_label_set_text(keyboard_label, watched[pick].tag);
+    }
     if (changed) {
         show_layer(d->active_layer, d->layer_name);
         zmk_widget_modifiers_set(d->modifier_flags);
@@ -315,13 +369,13 @@ static void poll_keyboard(lv_timer_t *timer) {
         });
         lv_obj_clear_flag(zmk_widget_output_status_obj(&output_status_widget), LV_OBJ_FLAG_HIDDEN);
     }
-    if (!present || d->battery_level != last.battery_level ||
+    if (switched || d->battery_level != last.battery_level ||
         d->peripheral_battery[0] != last.peripheral_battery[0]) {
         battery_set(1, d->battery_level, false);
         battery_set(2, d->peripheral_battery[0], false);
     }
 
-    present = true;
+    shown = pick;
     last = *d;
     if (changed || typing) {
         restart_blank_timer();

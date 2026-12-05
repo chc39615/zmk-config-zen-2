@@ -6,11 +6,16 @@ if SHIELD_ZEN_SCANNER
 config ZMK_KEYBOARD_NAME
     default "Zen Scanner"
 
-# Only the advertisements of this keyboard are shown. Must equal
-# CONFIG_ZMK_STATUS_ADV_KEYBOARD_NAME in config/corne_epd_left.conf.
+# Only the advertisements of these two keyboards are shown. Each must equal
+# that keyboard's CONFIG_ZMK_STATUS_ADV_KEYBOARD_NAME.
 config ZEN_SCANNER_KEYBOARD_NAME
-    string "Name of the keyboard to display"
+    string "Name of the first keyboard (tag ZEN)"
     default "Corne-ish Zen"
+
+# zmk-config-cornix, config/cornix.conf
+config ZEN_SCANNER_KEYBOARD2_NAME
+    string "Name of the second keyboard (tag CNX)"
+    default "Cornix"
 
 # 1.3" SH1106 OLED with our own status screen (scanner_screen.c)
 config ZMK_DISPLAY
