@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 
-# Dongle: keyless split central. In dongle mode the left half is built with
+# Dongle: keyless split central. In dongle mode the right half is built with
 # -DCONFIG_ZMK_SPLIT_ROLE_CENTRAL=n so both halves are peripherals.
 # corne_epd.conf (and corne_epd.keymap) apply to the dongle as well; the RGB
 # settings there must match on all parts, since the dongle works out each
@@ -93,7 +93,8 @@ endchoice
 
 endif # SHIELD_CORNE_EPD_DONGLE
 
-if SHIELD_CORNE_EPD_LEFT
+# The right half is the central (same as the Cornix)
+if SHIELD_CORNE_EPD_RIGHT
 
 config ZMK_KEYBOARD_NAME
     default "Corne-ish Zen"
@@ -101,7 +102,7 @@ config ZMK_KEYBOARD_NAME
 config ZMK_SPLIT_ROLE_CENTRAL
     default y
 
-endif # SHIELD_CORNE_EPD_LEFT
+endif # SHIELD_CORNE_EPD_RIGHT
 
 if SHIELD_CORNE_EPD_LEFT || SHIELD_CORNE_EPD_RIGHT
 
@@ -147,7 +148,7 @@ endchoice
 config CUSTOM_WIDGET_BATTERY_STATUS
     default y
 
-# Left (central): output and layer widgets. Right (peripheral): its own
+# Central (right): output and layer widgets. Peripheral (left): its own
 # connection widget and the logo.
 config CUSTOM_WIDGET_OUTPUT_STATUS
     default y if ZMK_SPLIT_ROLE_CENTRAL

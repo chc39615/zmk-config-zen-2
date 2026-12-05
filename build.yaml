@@ -1,37 +1,38 @@
 # Builds the corne_epd keyboard on a nice!nano-compatible controller, ZMK v0.3.
+# The right half is the central.
 #
 # Three ways to run it (all built on every push; flash the matching files):
-#   noadv:          corne_epd_left-noadv      + corne_epd_right
-#   adv + scanner:  corne_epd_left-adv        + corne_epd_right + zen_scanner
-#   noadv + dongle: corne_epd_left-peripheral + corne_epd_right + corne_epd_dongle
-# noadv <-> adv + scanner: reflash the left half only.
+#   noadv:          corne_epd_left + corne_epd_right-noadv
+#   adv + scanner:  corne_epd_left + corne_epd_right-adv        + zen_scanner
+#   noadv + dongle: corne_epd_left + corne_epd_right-peripheral + corne_epd_dongle
+# noadv <-> adv + scanner: reflash the right half only.
 # To or from dongle mode: flash settings_reset on every device first.
 ---
 include:
-  # Right half: the same firmware in all three modes
-  - board: nice_nano_v2
-    shield: corne_epd_right
-    artifact-name: corne_epd_right
-
-  # noadv: left half is central, no status advertisement
+  # Left half: the same firmware in all three modes
   - board: nice_nano_v2
     shield: corne_epd_left
+    artifact-name: corne_epd_left
+
+  # noadv: right half is central, no status advertisement
+  - board: nice_nano_v2
+    shield: corne_epd_right
     cmake-args: -DCONFIG_ZMK_STATUS_ADVERTISEMENT=n
-    artifact-name: corne_epd_left-noadv
+    artifact-name: corne_epd_right-noadv
 
   # adv + scanner
   - board: nice_nano_v2
-    shield: corne_epd_left
-    artifact-name: corne_epd_left-adv
+    shield: corne_epd_right
+    artifact-name: corne_epd_right-adv
   - board: nice_nano_v2
     shield: zen_scanner
     artifact-name: zen_scanner
 
-  # noadv + dongle: left half is a peripheral of the dongle
+  # noadv + dongle: right half is a peripheral of the dongle
   - board: nice_nano_v2
-    shield: corne_epd_left
+    shield: corne_epd_right
     cmake-args: -DCONFIG_ZMK_SPLIT_ROLE_CENTRAL=n -DCONFIG_ZMK_STATUS_ADVERTISEMENT=n -DCONFIG_ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING=n
-    artifact-name: corne_epd_left-peripheral
+    artifact-name: corne_epd_right-peripheral
   - board: nice_nano_v2
     shield: corne_epd_dongle
     artifact-name: corne_epd_dongle

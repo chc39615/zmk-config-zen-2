@@ -17,7 +17,7 @@ on the keyboard (keys, split, Bluetooth, RGB, battery %).
 | `config/boards/shields/corne_epd/` | Shield: key matrix, e-paper, RGB strip, status screen and icons |
 | `config/corne_epd.keymap` | Keymap (Colemak + home-row mods; RGB controls on the FUNC layer) |
 | `config/corne_epd.conf` | Settings (sleep, display, underglow, BLE power, DC/DC switch) |
-| `config/corne_epd_left.conf` | Left half: status advertisement, right-half battery |
+| `config/corne_epd_right.conf` | Right (central) half: status advertisement, left-half battery |
 | `config/corne_epd_dongle.conf` | Dongle-only settings |
 | `config/boards/shields/zen_scanner/` | Status scanner shield and screen |
 | `config/west.yml` | Pins ZMK to **v0.3** |
@@ -37,11 +37,13 @@ All firmware is built on every push; flash the files for the mode you want.
 
 | Mode | Left half | Right half | OLED device |
 | --- | --- | --- | --- |
-| noadv | `corne_epd_left-noadv` | `corne_epd_right` | none |
-| adv + scanner | `corne_epd_left-adv` | `corne_epd_right` | `zen_scanner` |
-| noadv + dongle | `corne_epd_left-peripheral` | `corne_epd_right` | `corne_epd_dongle` |
+| noadv | `corne_epd_left` | `corne_epd_right-noadv` | none |
+| adv + scanner | `corne_epd_left` | `corne_epd_right-adv` | `zen_scanner` |
+| noadv + dongle | `corne_epd_left` | `corne_epd_right-peripheral` | `corne_epd_dongle` |
 
-Switching between noadv and adv + scanner: reflash the left half only. To or
+The right half is the central: connect USB there.
+
+Switching between noadv and adv + scanner: reflash the right half only. To or
 from dongle mode: flash `settings_reset` on all devices, then the target
 firmware, and pair the computer again. The one OLED device is either the
 dongle or the scanner.
@@ -50,11 +52,11 @@ dongle or the scanner.
 
 The former dongle (nice!nano + 1.3" SH1106 OLED, SDA = P0.17, SCL = P0.20) as
 a separate status display (`config/boards/shields/zen_scanner/`). The
-keyboard runs standalone (left half central) with or without it.
+keyboard runs standalone (right half central) with or without it.
 
-- Keyboard side: the left half broadcasts status in BLE advertisements using
+- Keyboard side: the right half broadcasts status in BLE advertisements using
   [prospector-zmk-module](https://github.com/t-ogura/prospector-zmk-module)
-  v2.2.3 (settings in `config/corne_epd_left.conf`).
+  v2.2.3 (settings in `config/corne_epd_right.conf`).
 - Also shows the Cornix (zmk-config-cornix, `cornix_right-adv`): whichever
   keyboard was used last is on screen, marked `ZEN` or `CNX`.
 - Screen: output status, modifiers, layer name, batteries `S` (scanner), `L`,
@@ -66,7 +68,7 @@ keyboard runs standalone (left half central) with or without it.
   the keymap.
 - The advertisement is not encrypted: anyone nearby can read the keyboard
   name, a fixed hardware ID, layer, modifiers, typing speed, battery levels
-  and Bluetooth state (not the keys). Use `corne_epd_left-noadv` to stop it.
+  and Bluetooth state (not the keys). Use `corne_epd_right-noadv` to stop it.
 
 ## Dongle mode (`corne_epd_dongle`)
 
